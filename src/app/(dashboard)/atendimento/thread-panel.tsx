@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ReplyForm, type MensagemCitavel } from "./reply-form";
 
 export type MensagemThread = {
@@ -174,13 +174,24 @@ export function ThreadPanel({
 }) {
   const [mensagemCitada, setMensagemCitada] = useState<MensagemCitavel | null>(null);
   const [imagemAberta, setImagemAberta] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Ao abrir uma conversa (ou trocar pra outra, ou chegar/enviar uma
+  // mensagem nova) o painel deve começar lá embaixo, na última mensagem —
+  // igual o WhatsApp de verdade, em vez de ficar no topo do histórico.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [contatoId, mensagens.length]);
 
   return (
     <>
       {imagemAberta && (
         <MediaLightbox url={imagemAberta} onFechar={() => setImagemAberta(null)} />
       )}
-      <div className="flex-1 space-y-2 overflow-y-auto p-5">
+      <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto p-5">
         {mensagens.map((mensagem) => {
           const minha = mensagem.direcao === "saida";
           return (
